@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ngân hàng đề Toán 12 - Luyện tập theo chủ đề</title>
+<style>
+:root{--navy:#173b70;--blue:#2563eb;--bg:#f3f6fb;--ink:#172033;--muted:#64748b;--line:#dbe3ef;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,sans-serif}
+header{background:linear-gradient(120deg,#153766,#2563a8);color:white;padding:24px 18px;text-align:center}
+header h1{margin:0 0 6px;font-size:clamp(22px,4vw,32px)}header p{margin:0;color:#dbeafe}
+.wrap{max-width:1050px;margin:22px auto;padding:0 14px}
+.toolbar,.panel,.question,.result{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:15px;box-shadow:0 3px 12px #1720330a}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+button,select{font:inherit;border-radius:9px;border:1px solid var(--line);padding:10px 14px;background:white;color:var(--ink)}
+button{cursor:pointer;font-weight:600}button.primary{background:var(--blue);color:white;border-color:var(--blue)}button.dark{background:var(--navy);color:white;border-color:var(--navy)}button:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-block;background:#eaf1ff;color:#174ea6;border-radius:30px;padding:4px 10px;font-size:13px;font-weight:700}
+.timer{font-size:20px;font-weight:800;color:#b45309;font-variant-numeric:tabular-nums}
+.progress{height:8px;background:#e8edf5;border-radius:20px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:#2563eb;transition:width .2s}
+.qhead{display:flex;justify-content:space-between;gap:12px;align-items:center}.qhead h3{margin:0;font-size:18px}
+.options{display:grid;gap:9px;margin-top:14px}.option{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);padding:11px;border-radius:10px;cursor:pointer}.option:hover{border-color:#93b4f5;background:#f8fbff}.option input{margin-top:5px}
+.feedback{margin-top:12px;padding:12px;border-radius:10px;background:#f1f5f9;display:none}.correct{color:var(--green);font-weight:700}.wrong{color:var(--red);font-weight:700}
+.nav{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.nav button{padding:7px 11px}.nav button.active{background:#dbeafe;border-color:#60a5fa;color:#1d4ed8}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.small{color:var(--muted);font-size:14px}.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+@media print{header,.toolbar,.actions,.nav,footer{display:none!important}body{background:white}.wrap{max-width:none}.panel,.question{box-shadow:none;break-inside:avoid}}
+</style>
+<script>
+window.MathJax = {tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+<header>
+  <h1>NGÂN HÀNG ĐỀ THI TOÁN THPT</h1>
+  <p>TOÁN 12 · LUYỆN TẬP THEO CHỦ ĐỀ</p>
+</header>
+<main class="wrap">
+  <section class="panel">
+    <div class="qhead"><div><span class="pill">ĐỀ MINH HỌA</span> <span class="small">Mã đề: T12-CD-001</span></div><div class="timer" id="timer">20:00</div></div>
+    <h2 style="margin:10px 0 4px">Chủ đề: Đạo hàm và khảo sát hàm số</h2>
+    <p class="small" style="margin:0">Đây là dữ liệu minh họa để kiểm tra hoạt động của website. Đáp án và lời giải cần được giáo viên đối chiếu trước khi sử dụng chính thức.</p>
+    <div class="progress"><div class="bar" id="progress"></div></div>
+    <div class="small" id="progressText">Đã trả lời 0/6 câu</div>
+  </section>
+
+  <section class="toolbar">
+    <div><strong>Thời gian làm bài:</strong> <select id="duration"><option value="10">10 phút</option><option value="20" selected>20 phút</option><option value="30">30 phút</option><option value="45">45 phút</option></select></div>
+    <div class="actions" style="margin:0">
+      <button id="shuffleBtn">Trộn câu hỏi</button>
+      <button id="presentBtn">Trình chiếu</button>
+      <button id="startBtn" class="dark">Bắt đầu / đặt lại giờ</button>
+    </div>
+  </section>
+
+  <section id="quiz"></section>
+  <section class="panel">
+    <strong>Đi đến câu hỏi</strong><div class="nav" id="nav"></div>
+    <div class="actions">
+      <button class="primary" id="submitBtn">Nộp bài và chấm điểm</button>
+      <button id="showAllBtn">Hiện đáp án và lời giải</button>
+      <button id="printBtn">In đề</button>
+      <button id="resetBtn">Làm lại</button>
+    </div>
+  </section>
+  <section class="result hidden" id="result" aria-live="polite"></section>
+</main>
+<footer>Website mẫu phục vụ xây dựng ngân hàng đề Toán 12. Có thể thay câu hỏi minh họa bằng nội dung từ file Word.</footer>
+
+<script>
+const originalQuestions = [
+ {id:1,type:"mcq",topic:"Đạo hàm",text:"Đạo hàm của hàm số \\\\(y=x^3-3x+1\\\\) là",opts:["\\\\(3x^2-3\\\\)","\\\\(x^2-3\\\\)","\\\\(3x^2+3\\\\)","\\\\(3x-3\\\\)"],ans:0,explain:"Áp dụng quy tắc đạo hàm: \\\\( (x^3)'=3x^2\\\\), \\\\((-3x)'=-3\\\\), hằng số có đạo hàm bằng 0. Vậy \\\\(y'=3x^2-3\\\\)."},
+ {id:2,type:"mcq",topic:"Tiếp tuyến",text:"Hệ số góc tiếp tuyến của đồ thị \\\\(y=x^2+2x\\\\) tại điểm có hoành độ \\\\(x=1\\\\) bằng",opts:["2","3","4","5"],ans:2,explain:"Ta có \\\\(y'=2x+2\\\\). Tại \\\\(x=1\\\\), hệ số góc là \\\\(y'(1)=4\\\\)."},
+ {id:3,type:"mcq",topic:"Đồng biến, nghịch biến",text:"Hàm số \\\\(y=x^2-4x+1\\\\) nghịch biến trên khoảng nào?",opts:["\\\\((-\u005cinfty;2)\\\\)","\\\\((2;+\u005cinfty)\\\\)","\\\\((-\u005cinfty;+\u005cinfty)\\\\)","\\\\((0;+\u005cinfty)\\\\)"],ans:0,explain:"Đạo hàm \\\\(y'=2x-4\\\\). Hàm số nghịch biến khi \\\\(2x-4<0\\\\), tức là \\\\(x<2\\\\)."},
+ {id:4,type:"mcq",topic:"Cực trị",text:"Hàm số \\\\(y=x^2-6x+5\\\\) đạt giá trị nhỏ nhất tại",opts:["\\\\(x=2\\\\)","\\\\(x=3\\\\)","\\\\(x=5\\\\)","\\\\(x=6\\\\)"],ans:1,explain:"Parabol có hệ số \\\\(a=1>0\\\\), đạt cực tiểu tại đỉnh có hoành độ \\\\(x=-b/(2a)=3\\\\)."},
+ {id:5,type:"mcq",topic:"Giá trị lớn nhất, nhỏ nhất",text:"Giá trị nhỏ nhất của hàm số \\\\(f(x)=x^2+2x+3\\\\) trên \\\\(\\\\mathbb R\\\\) là",opts:["1","2","3","4"],ans:0,explain:"Ta có \\\\(f(x)=(x+1)^2+2\\\\). Vì \\\\((x+1)^2\\\\geq0\\\\), giá trị nhỏ nhất là 2 tại \\\\(x=-1\\\\). Lưu ý: phương án đúng của câu này là B (2).",correctOverride:1},
+ {id:6,type:"mcq",topic:"Ứng dụng đạo hàm",text:"Một vật chuyển động có quãng đường \\\\(s(t)=t^2+3t\\\\) (m). Vận tốc tức thời tại \\\\(t=2\\\\) giây là",opts:["5 m/s","6 m/s","7 m/s","8 m/s"],ans:2,explain:"Vận tốc là đạo hàm của quãng đường: \\\\(v(t)=s'(t)=2t+3\\\\). Do đó \\\\(v(2)=7\\\\) m/s."}
+];
+let questions = [...originalQuestions], answers = {}, current = 0, seconds = 1200, timerId = null, submitted = false;
+const $ = id => document.getElementById(id);
+function correctIndex(q){return q.correctOverride ?? q.ans}
+function render(){
+  const q=questions[current];
+  $("quiz").innerHTML=`<article class="question"><div class="qhead"><h3>Câu ${current+1}. <span class="pill">${q.topic}</span></h3><span class="small">${current+1}/${questions.length}</span></div><p>${q.text}</p><div class="options">${q.opts.map((o,i)=>`<label class="option"><input type="radio" name="q${q.id}" value="${i}" ${answers[q.id]===i?"checked":""} ${submitted?"disabled":""}><span><b>${"ABCD"[i]}.</b> ${o}</span></label>`).join("")}</div><div class="feedback" id="feedback">${submitted?feedbackHTML(q):""}</div></article><div class="actions"><button id="prevBtn" ${current===0?"disabled":""}>← Câu trước</button><button class="primary" id="nextBtn" ${current===questions.length-1?"disabled":""}>Câu tiếp theo →</button></div>`;
+  document.querySelectorAll(`input[name="q${q.id}"]`).forEach(el=>el.addEventListener("change",e=>{answers[q.id]=Number(e.target.value);updateProgress();}));
+  $("prevBtn").onclick=()=>{current--;render()};$("nextBtn").onclick=()=>{current++;render()};
+  renderNav(); if(window.MathJax?.typesetPromise) MathJax.typesetPromise();
+}
+function feedbackHTML(q){let ok=answers[q.id]===correctIndex(q);return `<div class="${ok?"correct":"wrong"}">${ok?"Chính xác!":"Chưa chính xác."} Đáp án: ${"ABCD"[correctIndex(q)]}</div><p><b>Lời giải:</b> ${q.explain}</p>`}
+function renderNav(){$("nav").innerHTML=questions.map((q,i)=>`<button class="${i===current?"active":""}" data-i="${i}">${i+1}${answers[q.id]!==undefined?" ✓":""}</button>`).join("");document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{current=Number(b.dataset.i);render()})}
+function updateProgress(){let n=Object.keys(answers).length;$("progress").style.width=(n/questions.length*100)+"%";$("progressText").textContent=`Đã trả lời ${n}/${questions.length} câu`;renderNav()}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+function showTime(){let m=Math.floor(seconds/60),s=seconds%60;$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
+function startTimer(){stopTimer();seconds=Number($("duration").value)*60;showTime();timerId=setInterval(()=>{seconds--;showTime();if(seconds<=0){stopTimer();submitQuiz(true)}},1000)}
+function submitQuiz(auto=false){if(submitted)return;submitted=true;stopTimer();let score=0;questions.forEach(q=>{if(answers[q.id]===correctIndex(q))score++});$("result").classList.remove("hidden");$("result").innerHTML=`<h2>${auto?"Hết giờ! ":""}Kết quả bài làm</h2><p style="font-size:24px;font-weight:800;color:#174ea6">${score}/${questions.length} câu đúng · ${(score/questions.length*10).toFixed(2)} điểm</p><p>Bài làm đã được chấm trên thiết bị này. Đây là bản mẫu, chưa gửi kết quả về giáo viên.</p>`;render();$("submitBtn").disabled=true;window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}
+function showAll(){submitted=true;stopTimer();render();$("result").classList.remove("hidden");$("result").innerHTML="<h2>Đáp án và lời giải</h2><p>Đáp án được hiển thị trong từng câu hỏi. Giáo viên cần kiểm tra nội dung trước khi phát hành.</p>";questions.forEach((q,i)=>{let box=document.createElement("div");box.className="question";box.innerHTML=`<b>Câu ${i+1} · Đáp án ${"ABCD"[correctIndex(q)]}</b><p>${q.explain}</p>`;$("result").appendChild(box)});$("submitBtn").disabled=true;if(window.MathJax?.typesetPromise)MathJax.typesetPromise()}
+$("submitBtn").onclick=()=>submitQuiz();$("showAllBtn").onclick=showAll;$("startBtn").onclick=startTimer;
+$("shuffleBtn").onclick=()=>{if(submitted)return;questions.sort(()=>Math.random()-.5);current=0;render()};
+$("presentBtn").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.()};
+$("printBtn").onclick=()=>window.print();
+$("resetBtn").onclick=()=>{stopTimer();questions=[...originalQuestions];answers={};current=0;submitted=false;$("result").classList.add("hidden");$("submitBtn").disabled=false;startTimer();render();updateProgress()};
+startTimer();render();updateProgress();
+</script>
+</body>
+</html>
